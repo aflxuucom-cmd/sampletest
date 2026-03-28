@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Profile Frame Generator</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#0f0f0f;
+color:white;
+text-align:center;
+}
+
+.container{
+max-width:450px;
+margin:auto;
+padding:20px;
+}
+
+h2{
+margin-bottom:20px;
+}
+
+input{
+margin:10px 0;
+}
+
+canvas{
+width:100%;
+max-width:420px;
+margin-top:15px;
+border-radius:8px;
+}
+
+button{
+width:100%;
+padding:15px;
+margin-top:15px;
+font-size:18px;
+border:none;
+background:#ffd400;
+font-weight:bold;
+cursor:pointer;
+border-radius:8px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Upload Your Photo</h2>
+
+<input type="file" id="upload" accept="image/*">
+
+<canvas id="canvas" width="1080" height="1080"></canvas>
+
+<button onclick="downloadImage()">Download</button>
+
+</div>
+
+<script>
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let userImg = new Image();
+
+const frame = new Image();
+
+/* frame image */
+frame.src = "https://uploads.onecompiler.io/43xu8y9jb/44hp6dy2d/dp%20facebook.png";
+
+/* circle area */
+const CIRCLE_X = 540;
+const CIRCLE_Y = 560;
+const RADIUS = 360;
+
+frame.onload = function(){
+ctx.drawImage(frame,0,0,1080,1080);
+}
+
+document.getElementById("upload").addEventListener("change", function(e){
+
+const file = e.target.files[0];
+const reader = new FileReader();
+
+reader.onload = function(event){
+
+userImg = new Image();
+
+userImg.onload = draw;
+
+userImg.src = event.target.result;
+
+}
+
+reader.readAsDataURL(file);
+
+});
+
+function draw(){
+
+ctx.clearRect(0,0,1080,1080);
+
+ctx.save();
+
+ctx.beginPath();
+ctx.arc(CIRCLE_X,CIRCLE_Y,RADIUS,0,Math.PI*2);
+ctx.closePath();
+ctx.clip();
+
+/* keep original ratio */
+let scale = Math.max(
+(RADIUS*2)/userImg.width,
+(RADIUS*2)/userImg.height
+);
+
+let width = userImg.width * scale;
+let height = userImg.height * scale;
+
+let x = CIRCLE_X - width/2;
+let y = CIRCLE_Y - height/2;
+
+ctx.drawImage(userImg,x,y,width,height);
+
+ctx.restore();
+
+/* frame overlay */
+ctx.drawImage(frame,0,0,1080,1080);
+
+}
+
+function downloadImage(){
+
+const link = document.createElement("a");
+
+link.download = "profile-frame.png";
+
+link.href = canvas.toDataURL("image/png");
+
+link.click();
+
+}
+
+</script>
+</body>
+</html>
